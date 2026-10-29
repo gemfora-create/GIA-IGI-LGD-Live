@@ -216,7 +216,10 @@ import shutil
 import tempfile
 import uuid
 
-from extractor import extract_data, extract_images, extract_panel_images
+try:
+    from .extractor import extract_data, extract_images, extract_panel_images
+except ImportError:
+    from extractor import extract_data, extract_images, extract_panel_images
 # -------------------------------------------------------------------
 # Base paths and output directories
 # -------------------------------------------------------------------
@@ -238,8 +241,12 @@ os.environ.setdefault("LBD_OUTPUT_DIR", str(OUTPUT_ROOT))
 # -------------------------------------------------------------------
 # Routers
 # -------------------------------------------------------------------
-from router import router as pdf_router
-from mini_reports import router as mini_reports_router
+try:
+    from .router import router as pdf_router
+    from .mini_reports import router as mini_reports_router
+except ImportError:
+    from router import router as pdf_router
+    from mini_reports import router as mini_reports_router
 
 # -------------------------------------------------------------------
 # App
