@@ -257,6 +257,7 @@ app.add_middleware(
         "https://api.igi.org.pe",
         "https://www.igi.org.pe",
         "https://www.api.igi.org.pe",
+        "https://gia-igi-lgd-live-85fb.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
