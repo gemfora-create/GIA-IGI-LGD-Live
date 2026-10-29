@@ -2,7 +2,4 @@
   "name": "gia-igi-lgd-live",
   "private": true,
   "version": "1.0.0",
-  "scripts": {
-    "dev": "vercel dev"
-  }
 }
