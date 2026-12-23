@@ -107,6 +107,10 @@ export default function LBDReportsSection() {
 
     { label: "75%", opacity: 0.75 },
 
+    {label: "80%", opacity: 0.80},
+
+    {label: "85%", opacity: 0.85},
+
     { label: "100%", opacity: 1 },
 
   ]
