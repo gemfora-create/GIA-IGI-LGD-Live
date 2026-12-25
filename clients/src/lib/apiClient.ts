@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+// lib/apiClient.ts
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 import { createAxiosClient } from "./axiosClient";
 import type { AxiosProgressEvent } from "axios";
 import { appendFormData } from "./formHelpers";
@@ -18,8 +22,14 @@ export interface LocationData {
   country: string;
 }
 
+<<<<<<< HEAD
 // Response shape returned by POST /extract-igi-report.
 // This endpoint returns its own shape directly (not ApiResponse<T>).
+=======
+// Response shape returned by POST /extract-igi-report - matches main.py
+// exactly. This endpoint does NOT use the generic ApiResponse<T> envelope
+// (no top-level `success`/`error`) - it returns this shape directly.
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 export interface IGIReportApiResponse {
   data: Record<string, any>;
   report_number: string;
@@ -60,7 +70,18 @@ function handleAxiosError(err: unknown): never {
 
     if (e.response) {
       const status = e.response.status;
+<<<<<<< HEAD
       const payload = e.response.data as any;
+=======
+      // const payload = e.response.data as ApiResponse;
+      // throw new ApiError(
+      //   payload?.message ?? e.message ?? "API error",
+      //   status,
+      //   payload
+      // );
+      const payload = e.response.data as any;
+
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
       const message =
         payload?.message ||
         payload?.detail?.[0]?.msg ||
@@ -86,7 +107,11 @@ function handleAxiosError(err: unknown): never {
 /* -------------------------------- API CLIENT -------------------------------- */
 
 export const apiClient = {
+<<<<<<< HEAD
   // PDF upload
+=======
+  // ✅ PDF upload
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
   uploadPdf: async <T = unknown>(
     file: File,
     opts?: {
@@ -100,15 +125,32 @@ export const apiClient = {
       const form = new FormData();
 
       form.append("file", file);
+<<<<<<< HEAD
+=======
+      // form.append("pdf", file);
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       if (opts?.proportions !== undefined) {
         appendFormData(form, opts.proportions, "proportions");
       }
 
+<<<<<<< HEAD
       const res = await axios.post<ApiResponse<T>>("/pdf/upload-pdf/", form, {
         onUploadProgress: opts?.onUploadProgress,
         headers: { Accept: "application/json" },
       });
+=======
+      const res = await axios.post<ApiResponse<T>>(
+        "/pdf/upload-pdf/",
+        form,
+        {
+          onUploadProgress: opts?.onUploadProgress,
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       if (res.data?.success === false) {
         throw new ApiError(
@@ -124,7 +166,11 @@ export const apiClient = {
     }
   },
 
+<<<<<<< HEAD
   // Mini reports upload
+=======
+  // ✅ Mini reports upload
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
   uploadMiniReports: async <T = unknown>(
     files: File[],
     opts?: {
@@ -137,7 +183,13 @@ export const apiClient = {
       const axios = createAxiosClient({ token: opts?.token });
       const form = new FormData();
 
+<<<<<<< HEAD
       files.forEach((file) => form.append("files", file));
+=======
+      files.forEach((file) => {
+        form.append("files", file);
+      });
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       if (opts?.locationData) {
         form.append("address", opts.locationData.address);
@@ -151,7 +203,13 @@ export const apiClient = {
         form,
         {
           onUploadProgress: opts?.onUploadProgress,
+<<<<<<< HEAD
           headers: { Accept: "application/json" },
+=======
+          headers: {
+            Accept: "application/json",
+          },
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
         }
       );
 
@@ -169,7 +227,19 @@ export const apiClient = {
     }
   },
 
+<<<<<<< HEAD
   // Standard IGI report upload. The endpoint returns its data directly.
+=======
+  // ✅ IGI report upload
+  //
+  // NOTE: /extract-igi-report returns its own shape directly -
+  // { data, report_number, images, image_urls } - it is NOT wrapped in the
+  // generic ApiResponse<T> envelope used by the other endpoints above (no
+  // top-level `success`/`error`). Unwrapping `res.data.data` here (like
+  // uploadPdf does) would discard `images` and `image_urls`, which was the
+  // bug causing the caller to only receive the flat report fields. So this
+  // method returns `res.data` as-is instead.
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
   uploadIGIReport: async <T = IGIReportApiResponse>(
     file: File,
     opts?: {
@@ -183,15 +253,32 @@ export const apiClient = {
       const form = new FormData();
 
       form.append("file", file);
+<<<<<<< HEAD
+=======
+      // form.append("pdf", file);
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       if (opts?.clientName) {
         form.append("clientName", opts.clientName);
       }
 
+<<<<<<< HEAD
       const res = await axios.post<T>("/extract-igi-report", form, {
         onUploadProgress: opts?.onUploadProgress,
         headers: { Accept: "application/json" },
       });
+=======
+      const res = await axios.post<T>(
+        "/extract-igi-report",
+        form,
+        {
+          onUploadProgress: opts?.onUploadProgress,
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       return res.data as T;
     } catch (err) {
@@ -199,18 +286,50 @@ export const apiClient = {
     }
   },
 
+<<<<<<< HEAD
   // Four pre-rendered panels for the LBD report generator.
   // The optional flag is sent to FastAPI as a multipart form field.
+=======
+  // Returns the four pre-rendered vertical panels for an LBD report.
+  // extractLBDReportImages: async <T = LBDImageReportApiResponse>(
+  //   file: File,
+  //   opts?: {
+  //     token?: string;
+  //     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
+  //   }
+  // ): Promise<T> => {
+  //   try {
+  //     const axios = createAxiosClient({ token: opts?.token });
+  //     const form = new FormData();
+  //     // form.append("file", file);
+  //     form.append("pdf", file);
+
+  //     const res = await axios.post<T>("/extract-igi-report", form, {
+  //       onUploadProgress: opts?.onUploadProgress,
+  //       headers: { Accept: "application/json" },
+  //     });
+
+  //     return res.data as T;
+  //   } catch (err) {
+  //     handleAxiosError(err);
+  //   }
+  // },
+
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
   extractLBDReportImages: async (
     file: File,
     opts?: {
       token?: string;
+<<<<<<< HEAD
       naturalDiamondCleanup?: boolean;
+=======
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
       onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
     }
   ): Promise<LBDImageReportApiResponse> => {
     try {
       const axios = createAxiosClient({ token: opts?.token });
+<<<<<<< HEAD
       const form = new FormData();
 
       form.append("file", file);
@@ -218,13 +337,22 @@ export const apiClient = {
         "natural_diamond_cleanup",
         String(opts?.naturalDiamondCleanup ?? false)
       );
+=======
+
+      const form = new FormData();
+      // form.append("pdf", file); // <-- IMPORTANT
+      form.append("file", file);
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
 
       const res = await axios.post<LBDImageReportApiResponse>(
         "/extract-igi-report",
         form,
         {
           onUploadProgress: opts?.onUploadProgress,
+<<<<<<< HEAD
           headers: { Accept: "application/json" },
+=======
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
         }
       );
 
@@ -234,7 +362,12 @@ export const apiClient = {
     }
   },
 
+<<<<<<< HEAD
   // Not implemented
+=======
+
+  // 🚧 Not implemented
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
   exportBackup: async (): Promise<{ blob: Blob; filename?: string }> => {
     throw new ApiError("Export backup not implemented", 501);
   },
@@ -242,4 +375,8 @@ export const apiClient = {
   importBackup: async (_file: File): Promise<unknown> => {
     throw new ApiError("Import backup not implemented", 501);
   },
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 15413e227460ac985202feb1d45081753271827e
