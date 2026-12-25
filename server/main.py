@@ -1,12 +1,3 @@
-<<<<<<< HEAD
-"""
-main.py — IGI FastAPI Backend
-Combined app entrypoint for the main GIA parser, mini-reports parser,
-and the IGI four-panel report extraction API.
-
-Run from this directory:
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000
-=======
 # """
 # main.py — IGI FastAPI Backend
 # Combined app entrypoint for the main GIA parser and mini-reports parser.
@@ -209,7 +200,6 @@ Run from this directory:
 """
 main.py — IGI FastAPI Backend
 Combined app entrypoint for the main GIA parser and mini-reports parser.
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 """
 
 from __future__ import annotations
@@ -220,27 +210,6 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-<<<<<<< HEAD
-from fastapi.staticfiles import StaticFiles
-
-
-# -------------------------------------------------------------------
-# Base paths and output directories
-# IMPORTANT: Set these BEFORE importing routers. Some router modules
-# read their output directory environment variables at import time.
-# -------------------------------------------------------------------
-BASE_DIR = Path(__file__).resolve().parent
-
-FILES_DIR = BASE_DIR / "files"
-MINI_REPORTS_DIR = BASE_DIR / "mini-reports-output"
-OUTPUT_ROOT = BASE_DIR / "LBD-output"  # Legacy output mount; retained.
-
-# The IGI report route saves local panel images under this directory when
-# Vercel Blob is not configured. It returns URLs beginning with /uploads/.
-UPLOADS_DIR = Path(
-    os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads"))
-).expanduser().resolve()
-=======
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles
 import shutil
@@ -259,30 +228,10 @@ RUNTIME_DIR = Path(os.getenv("RUNTIME_DIR", "/tmp" if os.getenv("VERCEL") else s
 FILES_DIR = RUNTIME_DIR / "files"
 MINI_REPORTS_DIR = RUNTIME_DIR / "mini-reports-output"
 OUTPUT_ROOT = RUNTIME_DIR / "LBD-output"
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 
 FILES_DIR.mkdir(parents=True, exist_ok=True)
 MINI_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-<<<<<<< HEAD
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-
-# Ensure all routers use the same configured output locations.
-os.environ.setdefault("OUTPUT_DIR", str(FILES_DIR))
-os.environ.setdefault("MINI_REPORTS_DIR", str(MINI_REPORTS_DIR))
-os.environ.setdefault("LBD_OUTPUT_DIR", str(OUTPUT_ROOT))
-os.environ.setdefault("UPLOAD_DIR", str(UPLOADS_DIR))
-
-
-# -------------------------------------------------------------------
-# Router imports
-# Import AFTER environment variables and directories are initialized.
-# -------------------------------------------------------------------
-from router import router as pdf_router  # noqa: E402
-from mini_reports import router as mini_reports_router  # noqa: E402
-from igi_report_router import router as igi_report_router  # noqa: E402
-
-=======
 
 # Ensure the router modules pick up the same directories when they read env vars
 os.environ.setdefault("OUTPUT_DIR", str(FILES_DIR))
@@ -298,7 +247,6 @@ try:
 except ImportError:
     from router import router as pdf_router
     from mini_reports import router as mini_reports_router
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 
 # -------------------------------------------------------------------
 # App
@@ -308,33 +256,21 @@ app = FastAPI(title="IGI FastAPI Backend")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-<<<<<<< HEAD
-        # Origins must not contain a trailing slash.
-        "https://vm-new-chat-93idu.vusercontent.net",
-=======
         "https://vm-new-chat-93idu.vusercontent.net",
         *[origin.strip().rstrip("/") for origin in os.getenv("FRONTEND_ORIGINS", "").split(",") if origin.strip()],
->>>>>>> 15413e227460ac985202feb1d45081753271827e
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "https://igi.org.pe",
         "https://api.igi.org.pe",
         "https://www.igi.org.pe",
         "https://www.api.igi.org.pe",
-<<<<<<< HEAD
-=======
         "https://gia-igi-lgd-live-85fb.vercel.app"
->>>>>>> 15413e227460ac985202feb1d45081753271827e
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 # -------------------------------------------------------------------
 # Static files
 # -------------------------------------------------------------------
@@ -344,26 +280,7 @@ app.mount(
     StaticFiles(directory=str(MINI_REPORTS_DIR)),
     name="mini-reports",
 )
-<<<<<<< HEAD
-app.mount(
-    "/LBD-output",
-    StaticFiles(directory=str(OUTPUT_ROOT)),
-    name="LBD-output",
-)
-
-# CRITICAL FIX FOR THE PANEL-IMAGE 404:
-# igi_report_router.py saves local panel PNGs into UPLOADS_DIR and returns
-# URLs such as /uploads/igi-report-panels/<report>/<request-id>/page1.png.
-# Mount this exact same absolute directory at /uploads.
-app.mount(
-    "/uploads",
-    StaticFiles(directory=str(UPLOADS_DIR)),
-    name="uploads",
-)
-
-=======
 app.mount("/LBD-output", StaticFiles(directory=OUTPUT_ROOT), name="LBD-output")
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 
 # -------------------------------------------------------------------
 # Upload size limit
@@ -381,24 +298,11 @@ async def limit_upload_size(request: Request, call_next):
                 if int(content_length) > MAX_UPLOAD_BYTES:
                     return JSONResponse(
                         status_code=413,
-<<<<<<< HEAD
-                        content={
-                            "detail": "Request body too large. Maximum is 100 MB."
-                        },
-                    )
-            except ValueError:
-                # Let the endpoint/parser handle malformed Content-Length.
-                pass
-        else:
-            # If Content-Length is absent, buffer the body once while
-            # enforcing the same limit, then make it available downstream.
-=======
                         content={"detail": "Request body too large. Maximum is 100 MB."},
                     )
             except ValueError:
                 pass
         else:
->>>>>>> 15413e227460ac985202feb1d45081753271827e
             received = 0
             chunks: list[bytes] = []
 
@@ -407,28 +311,14 @@ async def limit_upload_size(request: Request, call_next):
                 if received > MAX_UPLOAD_BYTES:
                     return JSONResponse(
                         status_code=413,
-<<<<<<< HEAD
-                        content={
-                            "detail": "Request body too large. Maximum is 100 MB."
-                        },
-=======
                         content={"detail": "Request body too large. Maximum is 100 MB."},
->>>>>>> 15413e227460ac985202feb1d45081753271827e
                     )
                 chunks.append(chunk)
 
             body = b"".join(chunks)
 
             async def _receive():
-<<<<<<< HEAD
-                return {
-                    "type": "http.request",
-                    "body": body,
-                    "more_body": False,
-                }
-=======
                 return {"type": "http.request", "body": body, "more_body": False}
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 
             request._receive = _receive  # type: ignore[attr-defined]
 
@@ -436,19 +326,10 @@ async def limit_upload_size(request: Request, call_next):
 
 
 # -------------------------------------------------------------------
-<<<<<<< HEAD
-# Register routers exactly once
-# -------------------------------------------------------------------
-app.include_router(pdf_router)
-app.include_router(mini_reports_router)
-app.include_router(igi_report_router)
-
-=======
 # Routers
 # -------------------------------------------------------------------
 app.include_router(pdf_router)
 app.include_router(mini_reports_router)
->>>>>>> 15413e227460ac985202feb1d45081753271827e
 
 # -------------------------------------------------------------------
 # Health check
@@ -458,21 +339,6 @@ def home():
     return {"message": "IGI FastAPI Backend running"}
 
 
-<<<<<<< HEAD
-@app.get("/health")
-def health():
-    return {
-        "status": "ok",
-        "uploads_directory": str(UPLOADS_DIR),
-        "uploads_directory_exists": UPLOADS_DIR.is_dir(),
-    }
-
-
-# NOTE:
-# Do not add another @app.post("/extract-igi-report") handler here.
-# The endpoint is defined in igi_report_router.py. Keeping a second copy
-# can cause duplicate route registrations and bypass the checkbox logic.
-=======
 @app.post("/extract-igi-report")
 async def extract_igi_report(file: UploadFile = File(...)):
     """
@@ -557,4 +423,3 @@ async def extract_igi_report(file: UploadFile = File(...)):
         }
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
->>>>>>> 15413e227460ac985202feb1d45081753271827e
